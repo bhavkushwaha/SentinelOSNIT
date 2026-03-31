@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --background: #08111f;
+  --foreground: #edf2f7;
+  --panel: rgba(7, 17, 32, 0.78);
+  --panel-strong: rgba(8, 18, 36, 0.94);
+  --muted: #95a4bd;
+  --border: rgba(148, 163, 184, 0.16);
+  --accent: #84cc16;
+  --accent-strong: #bef264;
+  --danger: #fb7185;
+  --warning: #f59e0b;
+  --info: #38bdf8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-panel-strong: var(--panel-strong);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --font-sans: "Segoe UI", "Inter", sans-serif;
+  --font-mono: "Cascadia Code", "Fira Code", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+  background-image:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 26%),
+    radial-gradient(circle at top right, rgba(132, 204, 22, 0.08), transparent 22%),
+    linear-gradient(180deg, #09111f 0%, #060d18 42%, #050912 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(132, 204, 22, 0.3);
+}
+
+.glass-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 80px rgba(1, 6, 16, 0.32);
+}
+
+.status-dot {
+  box-shadow: 0 0 0 0 rgba(132, 204, 22, 0.65);
+  animation: pulse 2.8s infinite;
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  font-family: var(--font-sans);
+  background: #07101d;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(0.42) saturate(0.7) contrast(1.15) hue-rotate(190deg);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #08111f;
+  color: #edf2f7;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.leaflet-control-attribution {
+  background: rgba(6, 12, 22, 0.82) !important;
+  color: #cbd5e1 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #bef264 !important;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(132, 204, 22, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 12px rgba(132, 204, 22, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(132, 204, 22, 0);
+  }
+}
