@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Command } from "lucide-react";
+import { Activity, Command, PanelRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useNow } from "@/hooks/use-feed";
@@ -34,12 +34,16 @@ export function TopBar({
   heat,
   sources,
   onPalette,
+  railOpen,
+  onToggleRail,
 }: {
   theater: TheaterId;
   onTheater: (t: TheaterId) => void;
   heat: Record<TheaterId, Severity>;
   sources: SourceStatus[];
   onPalette: () => void;
+  railOpen: boolean;
+  onToggleRail: () => void;
 }) {
   const now = useNow(15_000);
   const [open, setOpen] = useState(false);
@@ -95,12 +99,17 @@ export function TopBar({
         ))}
       </div>
 
-      <div className="top-meta" style={{ position: "relative", gap: 8 }} ref={pop}>
+      <div className="top-meta top-actions" style={{ position: "relative", gap: 8 }} ref={pop}>
         <button className="icon-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           <span className="health-dot" style={{ background: healthColor }} />
-          {live}/{total} sources live
+          {live}/{total}
+          <span className="hide-sm"> sources live</span>
         </button>
-        <button className="icon-btn" onClick={onPalette} aria-label="Open command palette">
+        <button className="icon-btn rail-toggle" onClick={onToggleRail} aria-expanded={railOpen} aria-label="Show panels">
+          <PanelRight size={14} />
+          Panels
+        </button>
+        <button className="icon-btn palette-btn" onClick={onPalette} aria-label="Open command palette">
           <Command size={14} />
           <span className="kbd">Ctrl K</span>
         </button>

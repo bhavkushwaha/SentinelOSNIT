@@ -27,6 +27,7 @@ import { Drawer } from "./drawer";
 import type { Hotspot, LayerId, Selection } from "./globe";
 import { IntelFeed, type FeedFilters } from "./intel-feed";
 import { LayerDock } from "./layer-dock";
+import { MobileNav, type MobileView } from "./mobile-nav";
 import { Rail } from "./rail";
 import { Ticker } from "./ticker";
 import { TopBar } from "./top-bar";
@@ -71,7 +72,10 @@ export function CommandCenter() {
   const now = useNow(60_000);
   const [theater, setTheater] = useState<TheaterId>("global");
   const [layers, setLayers] = useState(DEFAULT_LAYERS);
-  const [selection, setSelection] = useState<Selection | null>(null);
+  const [selection, setSelectionRaw] = useState<Selection | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [view, setView] = useState<MobileView>("map");
+  const [railOpen, setRailOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [airRole, setAirRole] = useState<AircraftRole | null>(null);
   const [filters, setFilters] = useState<FeedFilters>({
@@ -81,6 +85,14 @@ export function CommandCenter() {
     query: "",
     place: null,
   });
+
+  // Every new selection opens the detail panel; "Show on map" hides it but keeps the ring.
+  const setSelection = useCallback((s: Selection | null) => {
+    setSelectionRaw(s);
+    setDetailOpen(!!s && s.kind !== "place");
+  }, []);
+
+  const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
 
   const data: Data = useMemo(
     () => ({
@@ -168,18 +180,21 @@ export function CommandCenter() {
       if (s.kind === "place") {
         setFilters((f) => ({ ...f, place: s.id }));
         setSelection(s);
+        // on a phone the feed is a separate screen, so take the reader to it
+        if (isPhone()) setView("feed");
         return;
       }
       setSelection(s);
     },
-    [setFilters],
+    [setFilters, setSelection],
   );
 
   const clearSelection = useCallback(() => {
-    setSelection((s) => {
+    setSelectionRaw((s) => {
       if (s?.kind === "place") setFilters((f) => ({ ...f, place: null }));
       return null;
     });
+    setDetailOpen(false);
   }, []);
 
   // keyboard: Ctrl/Cmd+K or "/" for the palette, 1-7 for theaters, Esc to close
@@ -192,7 +207,10 @@ export function CommandCenter() {
         return;
       }
       if (typing || paletteOpen) return;
-      if (e.key === "Escape") clearSelection();
+      if (e.key === "Escape") {
+        if (railOpen) setRailOpen(false);
+        else clearSelection();
+      }
       const n = Number(e.key);
       if (n >= 1 && n <= THEATERS.length && !e.metaKey && !e.ctrlKey && !e.altKey) {
         setTheater(THEATERS[n - 1].id);
@@ -200,7 +218,7 @@ export function CommandCenter() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paletteOpen, clearSelection]);
+  }, [paletteOpen, clearSelection, railOpen]);
 
   const heat = useMemo(() => {
     const out = {} as Record<TheaterId, Severity>;
@@ -223,7 +241,7 @@ export function CommandCenter() {
     }));
 
   return (
-    <div className="shell">
+    <div className="shell" data-view={view} data-rail={railOpen ? "open" : "closed"}>
       <TopBar
         theater={theater}
         onTheater={(t) => {
@@ -234,6 +252,8 @@ export function CommandCenter() {
         heat={heat}
         sources={sources}
         onPalette={() => setPaletteOpen(true)}
+        railOpen={railOpen}
+        onToggleRail={() => setRailOpen((o) => !o)}
       />
 
       <IntelFeed
@@ -279,7 +299,10 @@ export function CommandCenter() {
         <ActivityStrip theater={theater} items={theaterIntel} onCategory={toggleCategory} active={filters.categories} />
       </main>
 
-      <aside className="rail">
+      <aside className="rail" aria-label="Panels">
+        <button className="icon-btn rail-close" onClick={() => setRailOpen(false)} aria-label="Close panels">
+          Close panels
+        </button>
         <Rail
           theater={theater}
           data={data}
@@ -289,12 +312,32 @@ export function CommandCenter() {
           onSelect={setSelection}
           loading={{ air: air.loading, hazards: hazards.loading, cyber: cyber.loading, advisories: advisories.loading, markets: markets.loading }}
         />
-        {selection && selection.kind !== "place" && (
-          <Drawer selection={selection} data={data} onClose={clearSelection} onSelect={setSelection} />
-        )}
       </aside>
 
+      {selection && detailOpen && (
+        <div className="detail-layer">
+          <Drawer
+            selection={selection}
+            data={data}
+            onClose={clearSelection}
+            onSelect={setSelection}
+            onShowOnMap={() => {
+              setDetailOpen(false);
+              setRailOpen(false);
+              setView("map");
+            }}
+          />
+        </div>
+      )}
+
       <Ticker items={data.wire} onSelect={(w) => setSelection({ kind: "item", id: w.id, lat: w.geo?.lat, lon: w.geo?.lon })} />
+
+      <MobileNav
+        view={view}
+        setView={setView}
+        counts={{ feed: visibleIntel.length, rail: theaterAir.length }}
+        onSearch={() => setPaletteOpen(true)}
+      />
 
       {paletteOpen && (
         <CommandPalette

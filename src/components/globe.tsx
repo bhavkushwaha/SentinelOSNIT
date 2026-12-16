@@ -197,6 +197,17 @@ function planeImage(): ImageData {
   return g.getImageData(0, 0, size, size);
 }
 
+/**
+ * Scales a theater's zoom to the map's size so the globe or region fits a
+ * phone as well as a wide monitor. Theater zooms are tuned for ~880px.
+ */
+function fitZoom(map: maplibregl.Map, id: TheaterId) {
+  const c = map.getContainer();
+  const short = Math.max(240, Math.min(c.clientWidth, c.clientHeight));
+  if (id === "global") return Math.log2((0.42 * short) / 81.5);
+  return THEATER_BY_ID[id].zoom + Math.min(0.3, Math.log2(short / 880));
+}
+
 function fc(features: GeoJSON.Feature[]): GeoJSON.FeatureCollection {
   return { type: "FeatureCollection", features };
 }
@@ -258,6 +269,7 @@ export function Globe({ theater, layers, hotspots, aircraft, hazards, advisories
       renderWorldCopies: false,
     });
     mapRef.current = map;
+    map.jumpTo({ zoom: fitZoom(map, "global") });
 
     map.on("load", () => {
       map.addImage("plane", planeImage(), { sdf: true, pixelRatio: 2 });
@@ -430,7 +442,7 @@ export function Globe({ theater, layers, hotspots, aircraft, hazards, advisories
     map.on("touchstart", stop);
     map.on("wheel", stop);
     const turn = () => {
-      if (!spin.current || reduce || map.getZoom() > 2.4) return;
+      if (!spin.current || reduce || map.getZoom() > fitZoom(map, "global") + 0.3) return;
       const c = map.getCenter();
       map.easeTo({ center: [c.lng - 8, c.lat], duration: 4000, easing: (x) => x });
     };
@@ -450,7 +462,7 @@ export function Globe({ theater, layers, hotspots, aircraft, hazards, advisories
     if (!map) return;
     const t = THEATER_BY_ID[theater];
     spin.current = theater === "global";
-    map.flyTo({ center: t.center, zoom: t.zoom, duration: 1600, essential: true });
+    map.flyTo({ center: t.center, zoom: fitZoom(map, theater), duration: 1600, essential: true });
   }, [theater]);
 
   // layer visibility
