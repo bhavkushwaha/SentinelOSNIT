@@ -32,6 +32,16 @@ Click a hotspot to filter the feed to that place. Click any row, aircraft or
 hazard for the detail drawer and links back to the source. `Esc` closes it. The
 "sources live" button shows the health of every upstream.
 
+## Screen sizes
+
+- **Desktop (1280px and up):** feed, globe and panels side by side.
+- **Small laptops and landscape tablets (900 to 1279px):** feed and globe; the
+  panels slide in from the right with the Panels button, and details open as an
+  overlay with a Show on map button.
+- **Phones and portrait tablets (under 900px):** one screen at a time with a
+  bottom tab bar (Map, Feed, Monitor, Search). Tapping a hotspot opens its
+  reports in the feed; details open full screen.
+
 ## Sources
 
 All free and public. Nothing is scraped from behind a login.

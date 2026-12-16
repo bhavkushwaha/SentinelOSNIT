@@ -18,7 +18,7 @@ export const THEATERS: Theater[] = [
     id: "global",
     label: "Global",
     short: "GLB",
-    center: [30, 22],
+    center: [77.2, 24], // New Delhi longitude
     zoom: 2,
     boxes: [[-180, -90, 180, 90]],
     query: "(airstrike OR missile OR troops OR ceasefire OR drone strike OR shelling OR military)",

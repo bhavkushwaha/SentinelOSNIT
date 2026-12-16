@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink, MapPinned, X } from "lucide-react";
 import { useMemo } from "react";
 
 import { useNow } from "@/hooks/use-feed";
@@ -75,11 +75,13 @@ export function Drawer({
   data,
   onClose,
   onSelect,
+  onShowOnMap,
 }: {
   selection: Selection;
   data: Data;
   onClose: () => void;
   onSelect: (s: Selection) => void;
+  onShowOnMap: () => void;
 }) {
   const found = useMemo(() => find(selection, data), [selection, data]);
   const now = useNow(30_000);
@@ -234,8 +236,14 @@ export function Drawer({
     <div className="drawer" role="dialog" aria-label={label}>
       <div className="drawer-head">
         <span className="panel-title">{label}</span>
-        <button className="icon-btn" style={{ marginLeft: "auto" }} onClick={onClose} aria-label="Close details">
-          <X size={14} /> <span className="kbd">Esc</span>
+        <span style={{ flex: 1 }} />
+        {selection.lat !== undefined && (
+          <button className="icon-btn map-jump" onClick={onShowOnMap}>
+            <MapPinned size={14} /> Show on map
+          </button>
+        )}
+        <button className="icon-btn" onClick={onClose} aria-label="Close details">
+          <X size={14} /> <span className="kbd hide-sm">Esc</span>
         </button>
       </div>
       <div className="drawer-body scroll">
