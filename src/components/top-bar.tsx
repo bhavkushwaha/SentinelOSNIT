@@ -9,11 +9,12 @@ import { THEATERS } from "@/lib/theaters";
 import type { Severity, SourceStatus, TheaterId } from "@/lib/types";
 
 const ZONES: [string, string][] = [
+  ["Delhi", "Asia/Kolkata"],
   ["UTC", "UTC"],
-  ["Washington", "America/New_York"],
   ["Kyiv", "Europe/Kyiv"],
   ["Tehran", "Asia/Tehran"],
   ["Beijing", "Asia/Shanghai"],
+  ["Washington", "America/New_York"],
 ];
 
 function Clock({ label, zone, now }: { label: string; zone: string; now: number }) {
